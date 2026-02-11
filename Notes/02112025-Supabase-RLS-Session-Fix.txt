@@ -1,0 +1,34 @@
+Supabase RLS / Auth Session Fix – Summary
+==========================================
+Date: 02/11/2025
+
+THE ISSUE
+---------
+• RLS policy allowed only rows where user_id = auth.uid()
+• App used a server Supabase client without a session (anon key only)
+• auth.uid() was null on the server, so the policy returned no rows
+• Users appeared to have no data even after signing in
+
+THE FIX
+-------
+• Server client uses cookies (src/lib/supabase/server.ts)
+  - Switched to @supabase/ssr’s createServerClient with Next.js cookies()
+  - Server requests now carry the same session as the browser
+  - RLS sees auth.uid() and can filter correctly
+
+• Auth callback moved to server (src/app/auth/callback/route.ts)
+  - Added GET route handler for /auth/callback
+  - Server exchanges code for a session and writes it to cookies
+  - Redirects to /instruments after successful sign-in
+
+• Browser client aligned with server (src/lib/supabase/client.ts)
+  - Uses @supabase/ssr’s createBrowserClient with cookie-based session
+  - "Signed in as …" and "Sign out" stay in sync with the server
+
+WHAT YOU NEED TO DO
+-------------------
+• Sign in again with GitHub so the new flow runs and the session is stored in cookies
+• Ensure user_id in "Users Info" matches your Supabase Auth user:
+  - Supabase → Authentication → Users → Copy your User UID
+  - Table Editor → "Users Info" → Set user_id to that UUID (or create a row with it)
+• Reload /instruments while signed in; the matching row should appear
