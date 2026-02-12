@@ -1,3 +1,4 @@
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
@@ -24,4 +25,13 @@ export async function createClient() {
       },
     }
   );
+}
+
+/** Bypasses RLS when service role key is set. Falls back to anon (RLS applies) if missing. */
+export function createAdminClient() {
+  const key =
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!key) throw new Error("Supabase key is required");
+  return createSupabaseClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, key);
 }

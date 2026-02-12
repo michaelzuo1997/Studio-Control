@@ -4,6 +4,7 @@ import { AuthStatus } from "./AuthStatus";
 
 async function InstrumentsData() {
   const supabase = await createClient();
+  
   const { data, error } = await supabase.from("Users Info").select();
 
   if (error) {
@@ -21,7 +22,7 @@ async function InstrumentsData() {
       <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
         <p className="font-medium">No rows returned from Users Info.</p>
         <p className="mt-2 text-sm">
-          If the table has data in Supabase, Row Level Security (RLS) is likely blocking reads. In Supabase: Table Editor → &quot;Users Info&quot; → click the lock icon (RLS) → add a policy that allows <code className="rounded bg-amber-100 px-1 dark:bg-amber-900/50">SELECT</code> for <code className="rounded bg-amber-100 px-1 dark:bg-amber-900/50">anon</code> (or <code className="rounded bg-amber-100 px-1 dark:bg-amber-900/50">authenticated</code>).
+          Sign in with GitHub so your session satisfies RLS. Ensure the row&apos;s <code className="rounded bg-amber-100 px-1 dark:bg-amber-900/50">user_id</code> matches your Supabase Auth user ID (Authentication → Users).
         </p>
       </div>
     );

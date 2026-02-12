@@ -1,0 +1,59 @@
+# SESSION_METADATA
+Session_ID: dance-studio-supabase
+Date: 2025-02-12
+Domain: Dance studio web app with Supabase
+Primary_Objective: Dashboard with balance, classes, cart, checkout, and enrolment
+
+# IMMUTABLE_CONSTRAINTS
+- Table "Users Info" uses current_balance only (not balance, account_balance, credits)
+- Table "CLASSES" (uppercase) with start_time, end_time (timestamptz), class_type
+- Enrollments table: user_id, class_id, created_at
+- Top-up uses RPC topup_balance(p_amount) - runs in Supabase SQL Editor
+- Auth redirect after sign-in goes to /dashboard
+
+# WORK_COMPLETED
+- Auth callback redirects to /dashboard
+- Top-up balance: server action + RPC (topup_balance) bypasses RLS
+- Balance page: displays current_balance, TopUpForm on balance page only (NOT in header bar)
+- Cart: CartContext (localStorage), CartLink in sidebar, checkout action
+- Checkout: deducts from current_balance, inserts enrollments
+- CLASSES table: start_time, end_time, class_type, price, room
+- ClassesCalendar: month view, click class opens ClassDetailModal
+- ClassesView: list with start/end times, click opens modal
+- ClassDetailModal: info, location, price, add to cart
+- Browse & Enrol: sidebar link, page at /dashboard/browse-enrol
+- BrowseAndEnrolSection: class type blocks, click type shows classes with location and time
+- Upcoming Classes page: "My enrolled classes" section first, then calendar, then all classes list
+
+# DECISIONS_LOG
+- Decision: Use RPC for top-up to bypass RLS
+  Rationale: UPDATE on Users Info was affecting 0 rows due to missing RLS policy
+  Tradeoffs: Requires migration (topup_balance function) in Supabase SQL Editor
+
+- Decision: TopUpForm on balance page only (not in header bar)
+  Rationale: User requested removal of top-up div under header
+  Tradeoffs: Top-up only available when on My Balance page
+
+- Decision: CLASSES table uppercase, start_time/end_time not scheduled_at
+  Rationale: User schema specification
+  Tradeoffs: Migration needed for table/columns
+
+# CURRENT_STATE
+- Dashboard layout: header, sidebar + main (no top-up bar)
+- Sidebar nav: Overview, Browse & Enrol, Upcoming Classes, My Balance, Cart, Raw Data
+- Cart persists in localStorage under key dance-studio-cart
+- Enrollments.class_id is TEXT
+- ClassDetailModal at src/components/ClassDetailModal.tsx
+
+# OPEN_THREADS
+- None
+
+# NEXT_ACTIONS
+- Run Supabase migrations if not applied: topup_balance RPC, enrollments table, CLASSES table
+- Verify RLS policies allow required operations
+
+# CONTINUATION_INSTRUCTIONS
+- Treat SESSION_STATE.txt as authoritative for project state
+- Do not rework completed features (top-up, cart, checkout, Browse & Enrol, class types)
+- Resume from NEXT_ACTIONS if migrations need verification
+- Table names: "Users Info", "CLASSES", enrollments
